@@ -1,3 +1,5 @@
+This SQL essentials question and answer can help you revise your SQL basics. You can use it to prepare for interviews. I only ask questions regarding more tricky SQL concepts. These questions are based of a cheatsheet. The link is provided here for a more comprehensive set of concepts:
+[link]
 ## **1. Selecting, sorting and limiting data**
 
 **1. What does** `SELECT DISTINCT` **mean?**
@@ -80,7 +82,7 @@ Example:
 WHERE country NOT IN ('UK', 'USA')
 ```
 
-Excludes customers from the UK and USA.
+Excludes rows from the UK and USA.
 
 Note: `NOT IN` can behave unexpectedly if the list or subquery contains NULL.
 
@@ -102,6 +104,12 @@ WHERE name LIKE 'A%'
 ```
 
 Returns names starting with A.
+
+| Pattern   | Matches                  | Example         |
+| --------- | ------------------------ | --------------- |
+| `'%son'`  | ends with "son"          | Jackson, Wilson |
+| `'%ann%'` | contains "ann"           | Joanne, Hannah  |
+| `'_at'`   | one character, then "at" | cat, hat        |
 
 **9. What does** `NOT LIKE` **mean?**
 
@@ -168,19 +176,23 @@ Must be over 18 AND from the UK.
 
 **14. What does** `EXISTS` **mean?**
 
-Checks whether a subquery returns at least one row.
+In SQL, `EXISTS` checks whether a subquery returns **at least one row**. It's true if it does and false if it doesn't.
 
-Example:
+sql
 
-```
+```sql
+SELECT name FROM customers c
 WHERE EXISTS (
-    SELECT 1
-    FROM orders
-    WHERE orders.customer_id = customers.id
-)
+    SELECT 1 FROM orders o
+    WHERE o.customer_id = c.id
+);
 ```
 
-Returns customers who have at least one order.
+This returns every customer who has placed at least one order. For each customer, the database looks for a matching row in `orders`, and it can stop as soon as it finds one.
+
+The `SELECT 1` is a convention. `EXISTS` only cares whether a row is there, not what's in it.
+
+`NOT EXISTS` does the opposite, so in this example it would return customers with no orders.
 
 **15. What does** `CASE WHEN` **mean?**
 
@@ -204,10 +216,9 @@ Returns the first non-NULL value from a list of values.
 Example:
 
 ```
-COALESCE(phone, 'No phone number')
+SELECT COALESCE(NULL, NULL, NULL, 'W3Schools.com', NULL, 'Example.com');
 ```
-
-If phone is NULL, displays 'No phone number' instead.
+This would return `W3Schools.com`. 
 
 ## **3. Joining tables**
 
@@ -275,6 +286,11 @@ Useful when comparing or connecting records within the same table.
 
 For example, matching employees to their managers.
 
+```
+SELECT e.name AS employee, m.name AS manager
+FROM employees e
+JOIN employees m ON e.manager_id = m.id;
+```
 ## **4. Counting and aggregate functions**
 
 **25. What does** `COUNT()` **mean?**
@@ -294,7 +310,7 @@ Counts all rows in the customers table.
 
 - `COUNT(*)` = counts all rows.
     
-- `COUNT(column)` = counts only rows where that column is NOT NULL.
+- `COUNT(column)` = counts all non-null values in the column.
     
 
 **27. What does** `COUNT(DISTINCT column)` **mean?**
@@ -417,8 +433,14 @@ Only shows countries with more than 10 customers.
 - `WHERE` filters individual rows BEFORE grouping.
     
 - `HAVING` filters groups AFTER grouping.
-    
 
+```
+SELECT Country, COUNT(CustomerID) AS [Number of Customers]  
+FROM Customers  
+GROUP BY Country  
+HAVING COUNT(CustomerID) > 5;
+```
+    
 **37. What is the difference between** `UNION` **and** `UNION ALL`**?**
 
 Both combine the results of two or more SELECT statements.
@@ -427,7 +449,6 @@ Both combine the results of two or more SELECT statements.
     
 - `UNION ALL` = combines results and keeps duplicates.
     
-
 ## **6. More advanced SQL structure**
 
 **38. What is a subquery?**
